@@ -5,7 +5,7 @@
 <div class="field"><label for="age">Age (years)</label><input id="age" type="number" min="0" max="18" step=".1" placeholder="e.g. 8"></div>
 <div class="field"><label for="weight">Weight (kg)</label><input id="weight" type="number" min=".5" max="100" step=".1" placeholder="e.g. 24"></div>
 <div class="field wide"><label for="medicine">Medicine</label><select id="medicine">
-<option value="pcm">Paracetamol</option><option value="amox">Amoxicillin</option><option value="azith">Azithromycin</option><option value="ond">Ondansetron (oral)</option><option value="cet">Cetirizine</option>
+<option value="pcm">Paracetamol</option><option value="amox">Amoxicillin</option><option value="azith">Azithromycin</option><option value="ond">Ondansetron (oral)</option><option value="cet">Cetirizine</option><option value="lev">Levocetirizine</option>
 </select></div>
 <div class="field wide"><label for="strength">Bottle concentration</label><select id="strength"></select></div>
 <div class="field wide"><label for="regimen">Dose regimen</label><select id="regimen"></select><p class="muted" id="doseNote"></p></div>
@@ -24,7 +24,8 @@ pcm:{strength:[['120','120 mg/5 mL'],['125','125 mg/5 mL'],['250','250 mg/5 mL']
 amox:{strength:[['125','125 mg/5 mL'],['250','250 mg/5 mL']],reg:[['std','40–50 mg/kg/day · divided twice daily · usually 5–7 days (indication-dependent)',45,2,'perday','Choose only when amoxicillin is indicated. Duration varies by diagnosis, age and local protocol.'],['high','80–90 mg/kg/day · divided twice daily · commonly 5 days for selected acute otitis media/pneumonia protocols',80,2,'perday','High-dose regimen is indication-specific; do not select routinely. Confirm local guideline and maximum dose.']]},
 azith:{strength:[['100','100 mg/5 mL'],['200','200 mg/5 mL']],reg:[['5day','10 mg/kg on day 1, then 5 mg/kg once daily on days 2–5',10,1,'azith5','Indication-specific alternative regimen; max 500 mg day 1 and 250 mg/day days 2–5.'],['3day','10 mg/kg once daily for 3 days',10,1,'perdose3','Use only for an indication where this 3-day regimen is recommended; max 500 mg/day.']]},
 ond:{strength:[['2','2 mg/5 mL'],['4','4 mg/5 mL']],reg:[['single','0.15 mg/kg as a single oral dose · max 8 mg',.15,1,'perdose','For selected acute gastroenteritis vomiting only, age ≥6 months and weight ≥8 kg. Avoid repeat routine dosing; consider QT prolongation risk, electrolyte disturbance and ileus.']]},
-cet:{strength:[['1','1 mg/mL (5 mg/5 mL)'],['5','5 mg/5 mL']],reg:[['age','Age-based once-daily dose',0,1,'cet','2 to <6 years: 2.5 mg once daily (may be increased only as product label allows; max 5 mg/day). ≥6 years: 5 mg once daily; check specific product label. Not a preset below 2 years.']]}
+cet:{strength:[['1','1 mg/mL (5 mg/5 mL)'],['5','5 mg/5 mL']],reg:[['age','Age-based once-daily dose',0,1,'cet','2 to <6 years: 2.5 mg once daily (may be increased only as product label allows; max 5 mg/day). ≥6 years: 5 mg once daily; check specific product label. Not a preset below 2 years.']]},
+lev:{strength:[['2.5','2.5 mg/5 mL'],['5','5 mg/5 mL']],reg:[['age','Age-based once-daily dose',0,1,'lev','6 months–5 years: 1.25 mg once daily; 6–11 years: 2.5 mg once daily; 12–18 years: 5 mg once daily. Use only if permitted by the specific product label.']]}
 };
 function update(){
  const k=$('medicine').value,d=config[k];$('strength').innerHTML='';
@@ -58,8 +59,13 @@ $('calculate').addEventListener('click',()=>{
    if(age<2){$('output').innerHTML='<div class="warn">No cetirizine preset below 2 years. Check the specific product label and obtain an age-appropriate prescription.</div>';return;}
    mg=age<6?2.5:5;ml=mg/(s/5);daily=mg;detail='<p class="muted">'+ml.toFixed(2)+' mL ('+mg+' mg) once daily. Verify product-specific age and dose instructions.</p>';
  }
+ if(basis==='lev'){
+   if(age<0.5){$('output').innerHTML='<div class="warn">Levocetirizine preset is not available below 6 months. Check product label and seek age-appropriate clinical advice.</div>';return;}
+   mg=age<6?1.25:age<12?2.5:5;ml=mg/(s/5);daily=mg;detail='<p class="muted">'+ml.toFixed(2)+' mL ('+mg+' mg) once daily, preferably in the evening. Do not exceed the age-based dose.</p>';
+ }
  if(k==='ond'&&(age<.5||w<8)){$('output').innerHTML='<div class="warn">This single-dose preset is not intended for children under 6 months or under 8 kg.</div>';return;}
- if(k==='ond')daily=mg;\n if(k==='ond'&&mg>8){$('output').innerHTML='<div class="warn">Dose exceeds 8 mg maximum. Do not administer this calculated amount.</div>';return;}
+ if(k==='ond')daily=mg;\n if(k==='lev'&&age<12&&daily>(age<6?1.25:2.5)){$('output').innerHTML='<div class="warn">Dose exceeds age-based maximum.</div>';return;}
+ if(k==='ond'&&mg>8){$('output').innerHTML='<div class="warn">Dose exceeds 8 mg maximum. Do not administer this calculated amount.</div>';return;}
  if(k==='pcm'&&daily>w*60){$('output').innerHTML='<div class="warn">Daily dose exceeds 60 mg/kg/day.</div>';return;}
  let note='<p class="muted">Daily total: '+daily.toFixed(1)+' mg ('+(daily/w).toFixed(1)+' mg/kg/day).</p>'+(k==='amox'?'<p class="muted">The total daily target is divided by the selected frequency. Check indication-specific maximum and duration.</p>':'');
  $('output').innerHTML='<div class="result"><div class="muted">Calculated dose</div>'+detail+note+'<p class="muted">'+d[5]+'</p><p class="muted">Confirm the selected regimen, bottle strength and volume before administration.</p></div>';
