@@ -7,7 +7,7 @@
 <section class="card"><div class="grid">
 <div class="field"><label for="age">Age (years)</label><input id="age" type="number" min="0" max="18" step=".1" placeholder="e.g. 8"></div>
 <div class="field"><label for="weight">Weight (kg)</label><input id="weight" type="number" min=".5" max="100" step=".1" placeholder="e.g. 24"></div>
-<div class="field wide"><label for="medicine">Medicine</label><select id="medicine">
+<div class="field wide"><label for="condition">Clinical pathway</label><select id="condition"><option value="fever">Fever / pain</option><option value="allergy">Allergy symptoms</option><option value="diarrhoea">Acute diarrhoea</option><option value="pneumonia">Non-severe pneumonia (assessment required)</option><option value="ear">Acute otitis media</option><option value="uti">Uncomplicated lower UTI</option><option value="typhoid">Suspected/confirmed enteric fever</option><option value="vomiting">Vomiting with gastroenteritis</option><option value="amoeba">Amoebiasis (confirmed/suspected per evaluation)</option><option value="worms">Intestinal worms / deworming</option></select></div>\n<div class="field wide"><label for="medicine">Medicine / regimen</label><select id="medicine">
 <option value="pcm">Paracetamol</option><option value="cet">Cetirizine</option><option value="ibu">Ibuprofen</option><option value="lev">Levocetirizine</option><option value="amox">Amoxicillin</option><option value="coamox">Co-amoxiclav</option><option value="azith">Azithromycin</option><option value="cefix">Cefixime</option><option value="ond">Ondansetron (oral)</option><option value="metro">Metronidazole</option><option value="zinc">Zinc</option><option value="alb">Albendazole</option><option value="custom">Other / custom medicine</option>
 </select></div>
 <div class="field wide"><label for="strength">Bottle concentration</label><select id="strength"></select></div>
@@ -48,4 +48,66 @@ if(!s){$('output').innerHTML='<div class="warn">Select the actual bottle concent
 if(r==='custom'&&!(mgkg>0&&f>0)){$('output').innerHTML='<div class="warn">Enter the clinician-verified dose and frequency.</div>';return}
 if(r!=='custom'&&k!=='pcm'&&k!=='cet'&&k!=='ibu'){$('output').innerHTML='<div class="warn">This medicine requires an indication-specific regimen. Use a current paediatric reference to determine the dose and frequency, then enter it in the custom regimen fields.</div>';return}
 let dose=r==='custom'?mgkg:+r,frequency=r==='custom'?f:(k==='pcm'||k==='ibu'?4:1),mg=k==='cet'&&r!=='custom'?dose:(w*dose),ml=mg/(s/5),daily=mg*frequency;let cap=k==='pcm'?60:k==='ibu'?30:0,warning=cap&&daily>w*cap?'<p style="color:#a22;font-weight:700">Warning: calculated daily total exceeds the reference maximum.</p>':'';$('output').innerHTML='<div class="result"><div class="muted">Calculated amount per dose</div><strong>'+mg.toFixed(1)+' mg</strong><strong>'+ml.toFixed(2)+' mL</strong><p class="muted">At '+frequency+' dose(s)/24 h: '+daily.toFixed(1)+' mg/day ('+(daily/w).toFixed(1)+' mg/kg/day).</p>'+warning+'<p class="muted">Check the selected regimen, actual bottle concentration and maximum daily dose before administration.</p></div>'});
+</script></body></html<script>
+const $=id=>document.getElementById(id);
+const products={
+pcm:[['120','120 mg/5 mL'],['125','125 mg/5 mL'],['250','250 mg/5 mL']],
+cet:[['5','5 mg/5 mL']],ibu:[['100','100 mg/5 mL']],lev:[['2.5','2.5 mg/5 mL'],['5','5 mg/5 mL']],
+amox:[['125','125 mg/5 mL'],['250','250 mg/5 mL']],coamox:[['200','200 mg amoxicillin + 28.5 mg clavulanate/5 mL'],['400','400 mg amoxicillin + 57 mg clavulanate/5 mL']],
+azith:[['100','100 mg/5 mL'],['200','200 mg/5 mL']],cefix:[['50','50 mg/5 mL'],['100','100 mg/5 mL']],
+ond:[['2','2 mg/5 mL'],['4','4 mg/5 mL']],metro:[['100','100 mg/5 mL'],['200','200 mg/5 mL']],zinc:[['20','20 mg/5 mL']],alb:[['200','200 mg/5 mL']]
+};
+const pathways={
+fever:[['pcm','Paracetamol · 15 mg/kg/dose · q6h PRN · max 4 doses/day (60 mg/kg/day)','perdose',15,4,60,'Symptomatic fever/pain only; assess cause.'],['ibu','Ibuprofen · 10 mg/kg/dose · q8h PRN · max 30 mg/kg/day','perdose',10,3,30,'Avoid dehydration, renal disease, GI bleeding, NSAID allergy; avoid in suspected dengue.']],
+allergy:[['cet','Cetirizine · age-based dose; choose only after checking label','fixed',0,1,0,'2–5 years: 2.5 mg once daily (max 5 mg/day); ≥6 years: 5 mg once daily, may require product-specific adjustment. Check age-specific label.'],['lev','Levocetirizine · age/product-specific; manual dose required','custom',0,1,0,'Enter only a verified age-specific dose from the product label/local reference.']],
+diarrhoea:[['zinc','Zinc · 10 mg daily if <6 months; 20 mg daily if ≥6 months · 10–14 days','agefixed',0,1,0,'Use elemental zinc dose. ORS and continued feeding are the main treatment. No routine antibiotics for uncomplicated watery diarrhoea.'],['ond','Ondansetron · single oral dose 0.15 mg/kg (max 8 mg); consider only age ≥6 months and weight ≥8 kg','perdose',0.15,1,0,'Only to facilitate ORS in selected children; avoid repeated routine doses; QT prolongation risk.']],
+pneumonia:[['amox','Amoxicillin · 45 mg/kg/day divided BID · 5 days (non-severe outpatient pathway)','perday',45,2,90,'Only after clinical classification as non-severe and eligibility confirmed. Chest indrawing, hypoxia, danger signs, age <2 months or inability to drink require urgent referral/assessment. Check local NHM/IAP protocol.']],
+ear:[['amox','Amoxicillin · 45–60 mg/kg/day divided BID · 5–7 days (selected uncomplicated AOM)','perday',50,2,90,'Confirm acute otitis media by otoscopy; analgesia and observation may be appropriate. <2 years, severe disease, perforation or complications need clinician review and duration may differ.']],
+uti:[['cefix','Cefixime · 8–10 mg/kg/day divided BID · 7–10 days (only if local susceptibility supports)','perday',9,2,0,'Urine sample/culture before antibiotics. Not for infants <3 months, febrile/systemically ill child, vomiting, renal angle tenderness or complicated UTI: refer/admit. Tailor to culture.']],
+typhoid:[['azith','Azithromycin · 20 mg/kg/day once daily · 7 days (max 1 g/day)','perday',20,1,0,'ICMR AMRTG 2025 option for uncomplicated enteric fever; blood culture preferred. Avoid empiric treatment based on Widal alone; severe/complicated illness requires admission and culture-guided treatment.'],['cefix','Cefixime · 20 mg/kg/day divided BID · 10–14 days','perday',20,2,0,'Alternative in ICMR AMRTG 2025 for uncomplicated enteric fever; culture and local resistance review essential. Not for severe disease.']],
+vomiting:[['ond','Ondansetron · single oral dose 0.15 mg/kg (max 8 mg), only age ≥6 months and weight ≥8 kg','perdose',0.15,1,0,'Use selectively to support ORS; QT prolongation risk, avoid in long-QT, significant electrolyte disturbance or ileus. Assess dehydration and red flags.']],
+amoeba:[['metro','Metronidazole · 15 mg/kg/dose TID · 5 days','perdose',15,3,0,'Only when invasive amoebiasis is clinically/laboratory supported; distinguish from asymptomatic cyst passage. Confirm max dose and local protocol; reassess if no response.']],
+worms:[['alb','Albendazole · 12–23 months: 200 mg once; ≥24 months: 400 mg once (deworming)','fixedage',0,1,0,'Age-based deworming dose; not a regimen for every helminth. Avoid routine use <12 months; pregnancy possibility in adolescents requires assessment.']]
+};
+let active=null;
+function updatePathway(){
+ const list=pathways[$('condition').value];$('medicine').innerHTML='';
+ list.forEach((x,i)=>{let o=document.createElement('option');o.value=i;o.textContent=x[1];$('medicine').appendChild(o)});
+ updateMedicine();
+}
+function updateMedicine(){
+ active=pathways[$('condition').value][+$('medicine').value];
+ const [key,label,basis,dose,freq,max,note]=active;
+ $('strength').innerHTML='';(products[key]||[]).forEach(([v,t])=>{let o=document.createElement('option');o.value=v;o.textContent=t;$('strength').appendChild(o)});
+ $('regimen').innerHTML='';let o=document.createElement('option');o.value='preset';o.textContent=label;$('regimen').appendChild(o);
+ $('customWrap').classList.toggle('hidden',basis!=='custom');$('customFreqWrap').classList.toggle('hidden',basis!=='custom');
+ if(basis==='custom'){$('customDose').value='';$('customFreq').value=freq;}
+ $('doseNote').textContent=note;
+}
+$('condition').addEventListener('change',updatePathway);$('medicine').addEventListener('change',updateMedicine);updatePathway();
+$('calculate').addEventListener('click',()=>{
+ const age=+$('age').value,w=+$('weight').value,s=+$('strength').value;
+ if($('age').value===''||!Number.isFinite(age)||age<0||age>18||!(w>0)){ $('output').innerHTML='<div class="warn">Enter valid age and weight.</div>';return;}
+ if(!(s>0)){$('output').innerHTML='<div class="warn">Select the actual bottle concentration.</div>';return;}
+ const [key,label,basis,dose,freq,max,note]=active;
+ let mg=0,frequency=freq,unit='mg',extra='';
+ if(basis==='perdose'){mg=w*dose;}
+ else if(basis==='perday'){mg=w*dose/freq;}
+ else if(basis==='fixed'){
+   if(key==='cet'){mg=age<6?2.5:5;if(age<2){$('output').innerHTML='<div class="warn">Cetirizine preset not available below 2 years: verify an age-specific prescription.</div>';return;}}
+   else mg=dose;
+ } else if(basis==='agefixed'){
+   mg=age<0.5?10:20;unit='mg elemental zinc';
+ } else if(basis==='fixedage'){
+   if(age<1){$('output').innerHTML='<div class="warn">Do not use routine albendazole deworming preset under 12 months.</div>';return;}mg=age<2?200:400;
+ } else if(basis==='custom'){
+   const d=+$('customDose').value;frequency=+$('customFreq').value;if(!(d>0&&frequency>0)){$('output').innerHTML='<div class="warn">Enter verified mg/kg/dose and frequency.</div>';return;}mg=w*d;
+ }
+ if(key==='ond'&&(age<0.5||w<8)){$('output').innerHTML='<div class="warn">Ondansetron preset is not available below 6 months or under 8 kg. Assess and manage clinically.</div>';return;}
+ const ml=mg/(s/5),daily=mg*frequency;
+ const cap=(key==='pcm'?60:key==='ibu'?30:key==='ond'?8:0);
+ const warning=(cap&&((key==='ond'&&mg>cap)||(key!=='ond'&&daily>w*cap)))?'<p style="color:#a22;font-weight:700">Maximum dose warning: calculated amount exceeds the reference limit.</p>':'';
+ let maxnote=max?'<p class="muted">Reference maximum: '+max+' mg/kg/day.</p>':'';
+ $('output').innerHTML='<div class="result"><div class="muted">Calculated amount per dose</div><strong>'+mg.toFixed(1)+' '+unit+'</strong><strong>'+ml.toFixed(2)+' mL</strong><p class="muted">'+label+'</p><p class="muted">Frequency: '+frequency+' dose(s)/day · Daily total: '+daily.toFixed(1)+' mg.</p>'+maxnote+warning+'<p class="muted">'+note+'</p><p class="muted">Duration: '+(label.match(/· ([0-9–-]+ days?)/)?.[1]||'Follow the selected guideline and clinician prescription')+'. Verify product concentration and rounding independently.</p></div>';
+});
 </script></body></html>
