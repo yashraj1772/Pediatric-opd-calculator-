@@ -11,7 +11,7 @@
 <option value="pcm">Paracetamol</option><option value="cet">Cetirizine</option><option value="ibu">Ibuprofen</option><option value="lev">Levocetirizine</option><option value="amox">Amoxicillin</option><option value="coamox">Co-amoxiclav</option><option value="azith">Azithromycin</option><option value="cefix">Cefixime</option><option value="ond">Ondansetron (oral)</option><option value="metro">Metronidazole</option><option value="zinc">Zinc</option><option value="alb">Albendazole</option><option value="custom">Other / custom medicine</option>
 </select></div>
 <div class="field wide"><label for="strength">Bottle concentration</label><select id="strength"></select></div>
-<div class="field wide"><label for="regimen">Dose regimen</label><select id="regimen"></select></div>
+<div class="field wide"><label for="regimen">Dose regimen</label><select id="regimen"></select><p class="muted" id="doseNote"></p></div>
 <div class="field wide hidden" id="customWrap"><label for="customDose">Clinician-verified dose (mg/kg/dose)</label><input id="customDose" type="number" min=".01" step=".1" placeholder="Enter dose in mg/kg per dose"></div>
 <div class="field wide hidden" id="customFreqWrap"><label for="customFreq">Doses per 24 hours</label><input id="customFreq" type="number" min="1" max="12" value="2"></div>
 </div><button class="btn" id="calculate">Calculate dose</button><div id="output" aria-live="polite"></div></section>
