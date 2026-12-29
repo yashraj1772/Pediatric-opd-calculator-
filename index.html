@@ -64,7 +64,8 @@ $('calculate').addEventListener('click',()=>{
    mg=age<6?1.25:age<12?2.5:5;ml=mg/(s/5);daily=mg;detail='<p class="muted">'+ml.toFixed(2)+' mL ('+mg+' mg) once daily, preferably in the evening. Do not exceed the age-based dose.</p>';
  }
  if(k==='ond'&&(age<.5||w<8)){$('output').innerHTML='<div class="warn">This single-dose preset is not intended for children under 6 months or under 8 kg.</div>';return;}
- if(k==='ond')daily=mg;\n if(k==='lev'&&age<12&&daily>(age<6?1.25:2.5)){$('output').innerHTML='<div class="warn">Dose exceeds age-based maximum.</div>';return;}
+ if(k==='ond')daily=mg;
+ if(k==='lev'&&age<12&&daily>(age<6?1.25:2.5)){$('output').innerHTML='<div class="warn">Dose exceeds age-based maximum.</div>';return;}
  if(k==='ond'&&mg>8){$('output').innerHTML='<div class="warn">Dose exceeds 8 mg maximum. Do not administer this calculated amount.</div>';return;}
  if(k==='pcm'&&daily>w*60){$('output').innerHTML='<div class="warn">Daily dose exceeds 60 mg/kg/day.</div>';return;}
  let note='<p class="muted">Daily total: '+daily.toFixed(1)+' mg ('+(daily/w).toFixed(1)+' mg/kg/day).</p>'+(k==='amox'?'<p class="muted">The total daily target is divided by the selected frequency. Check indication-specific maximum and duration.</p>':'');
