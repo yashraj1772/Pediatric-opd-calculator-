@@ -1,1 +1,18 @@
-{"name":"Paediatric OPD Dose Calculator","short_name":"Paeds Dose","start_url":"./","scope":"./","display":"standalone","background_color":"#f2f7f5","theme_color":"#145a52"}
+{
+  "name": "Paediatric OPD Dose Calculator",
+  "short_name": "Paeds Dose",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f2f7f5",
+  "theme_color": "#145a52",
+  "description": "Paediatric dose calculation support tool",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
