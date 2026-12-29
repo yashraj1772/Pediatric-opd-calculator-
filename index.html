@@ -52,14 +52,14 @@ $('calculate').addEventListener('click',()=>{
    if(basis==='perdose3')detail+='<p class="muted">Repeat once daily for 3 days.</p>';
  }
  if(basis==='azith5'){
-   const day1=w*10,other=w*5;detail='<p><b>Day 1:</b> '+(day1/(s/5)).toFixed(2)+' mL ('+day1.toFixed(1)+' mg) once.</p><p><b>Days 2–5:</b> '+(other/(s/5)).toFixed(2)+' mL ('+other.toFixed(1)+' mg) once daily.</p>';
+   const day1=w*10,other=w*5;daily=day1;detail='<p><b>Day 1:</b> '+(day1/(s/5)).toFixed(2)+' mL ('+day1.toFixed(1)+' mg) once.</p><p><b>Days 2–5:</b> '+(other/(s/5)).toFixed(2)+' mL ('+other.toFixed(1)+' mg) once daily.</p>';
  }
  if(basis==='cet'){
    if(age<2){$('output').innerHTML='<div class="warn">No cetirizine preset below 2 years. Check the specific product label and obtain an age-appropriate prescription.</div>';return;}
-   mg=age<6?2.5:5;ml=mg/(s/5);detail='<p class="muted">'+ml.toFixed(2)+' mL ('+mg+' mg) once daily. Verify product-specific age and dose instructions.</p>';
+   mg=age<6?2.5:5;ml=mg/(s/5);daily=mg;detail='<p class="muted">'+ml.toFixed(2)+' mL ('+mg+' mg) once daily. Verify product-specific age and dose instructions.</p>';
  }
  if(k==='ond'&&(age<.5||w<8)){$('output').innerHTML='<div class="warn">This single-dose preset is not intended for children under 6 months or under 8 kg.</div>';return;}
- if(k==='ond'&&mg>8){$('output').innerHTML='<div class="warn">Dose exceeds 8 mg maximum. Do not administer this calculated amount.</div>';return;}
+ if(k==='ond')daily=mg;\n if(k==='ond'&&mg>8){$('output').innerHTML='<div class="warn">Dose exceeds 8 mg maximum. Do not administer this calculated amount.</div>';return;}
  if(k==='pcm'&&daily>w*60){$('output').innerHTML='<div class="warn">Daily dose exceeds 60 mg/kg/day.</div>';return;}
  let note='<p class="muted">Daily total: '+daily.toFixed(1)+' mg ('+(daily/w).toFixed(1)+' mg/kg/day).</p>'+(k==='amox'?'<p class="muted">The total daily target is divided by the selected frequency. Check indication-specific maximum and duration.</p>':'');
  $('output').innerHTML='<div class="result"><div class="muted">Calculated dose</div>'+detail+note+'<p class="muted">'+d[5]+'</p><p class="muted">Confirm the selected regimen, bottle strength and volume before administration.</p></div>';
