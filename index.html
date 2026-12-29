@@ -9,6 +9,7 @@
 </select></div>
 <div class="field wide"><label for="strength">Bottle concentration</label><select id="strength"></select></div>
 <div class="field wide"><label for="regimen">Dose regimen</label><select id="regimen"></select><p class="muted" id="doseNote"></p></div>
+<div class="field wide"><label for="frequency">Frequency</label><select id="frequency"></select></div>
 </div><button class="btn" id="calculate">Calculate dose</button><div id="output" aria-live="polite"></div></section><section class="card safety"><h2>Safety reminders</h2><ul>
 <li>Confirm the actual bottle concentration, active ingredient and reconstitution instructions.</li>
 <li>Amoxicillin and azithromycin are not for every fever or cough. Select the indication-appropriate regimen and duration; review allergy, local guidance and antimicrobial stewardship.</li>
@@ -32,16 +33,22 @@ function update(){
  d.reg.forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;$('regimen').appendChild(o)});
  note();
 }
-function note(){const d=config[$('medicine').value].reg.find(x=>x[0]===$('regimen').value);$('doseNote').textContent=d?d[5]:'';}
+function note(){
+ const k=$('medicine').value,d=config[k].reg.find(x=>x[0]===$('regimen').value);$('doseNote').textContent=d?d[5]:'';
+ const options=k==='pcm'?[['1','OD'],['2','BD'],['3','TDS'],['4','QID']]:k==='amox'?[['2','BD'],['3','TDS']]:[['1',k==='ond'?'Single dose':'OD']];
+ const sel=$('frequency'),previous=sel.value;sel.innerHTML='';
+ options.forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;sel.appendChild(o)});
+ if(options.some(x=>x[0]===previous))sel.value=previous;
+}
 $('medicine').addEventListener('change',update);$('regimen').addEventListener('change',note);update();
 $('calculate').addEventListener('click',()=>{
  const age=+$('age').value,w=+$('weight').value,s=+$('strength').value,k=$('medicine').value,r=$('regimen').value;
  if($('age').value===''||!Number.isFinite(age)||age<0||age>18||!(w>0)){$('output').innerHTML='<div class="warn">Enter a valid age and weight.</div>';return;}
  const d=config[k].reg.find(x=>x[0]===r);if(!d||!(s>0))return;
- const dose=d[2],freq=d[3],basis=d[4];let mg=0,ml=0,detail='',daily=0;
+ const dose=d[2],freq=+$('frequency').value,basis=d[4];let mg=0,ml=0,detail='',daily=0;
  if(basis==='perday'||basis==='perdose'||basis==='perdose3'){
    mg=basis==='perday'?w*dose/freq:w*dose;ml=mg/(s/5);daily=basis==='perday'?w*dose:mg*freq;
-   detail='<p class="muted">Give '+ml.toFixed(2)+' mL per dose ('+mg.toFixed(1)+' mg). '+(basis==='perday'?'Twice daily.':'')+'</p>';
+   detail='<p class="muted">Give '+ml.toFixed(2)+' mL per dose ('+mg.toFixed(1)+' mg) '+(freq===1?'once':freq===2?'twice':freq===3?'three':'four')+' daily.</p>';
    if(basis==='perdose3')detail+='<p class="muted">Repeat once daily for 3 days.</p>';
  }
  if(basis==='azith5'){
@@ -54,7 +61,7 @@ $('calculate').addEventListener('click',()=>{
  if(k==='ond'&&(age<.5||w<8)){$('output').innerHTML='<div class="warn">This single-dose preset is not intended for children under 6 months or under 8 kg.</div>';return;}
  if(k==='ond'&&mg>8){$('output').innerHTML='<div class="warn">Dose exceeds 8 mg maximum. Do not administer this calculated amount.</div>';return;}
  if(k==='pcm'&&daily>w*60){$('output').innerHTML='<div class="warn">Daily dose exceeds 60 mg/kg/day.</div>';return;}
- let note=k==='amox'?'<p class="muted">The displayed amount is calculated from the selected daily dose and divided into 2 doses. Check indication-specific maximum and duration.</p>':'';
+ let note='<p class="muted">Daily total: '+daily.toFixed(1)+' mg ('+(daily/w).toFixed(1)+' mg/kg/day).</p>'+(k==='amox'?'<p class="muted">The total daily target is divided by the selected frequency. Check indication-specific maximum and duration.</p>':'');
  $('output').innerHTML='<div class="result"><div class="muted">Calculated dose</div>'+detail+note+'<p class="muted">'+d[5]+'</p><p class="muted">Confirm the selected regimen, bottle strength and volume before administration.</p></div>';
 });
 </script></body></html>
